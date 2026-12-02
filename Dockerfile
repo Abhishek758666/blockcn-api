@@ -14,10 +14,7 @@ RUN pnpm install --frozen-lockfile
 COPY tsconfig.json ./
 COPY src ./src
 
-# tsc leaves imported JSON next to the source, so copy the collab seed into dist.
 RUN pnpm run build \
-    && mkdir -p dist/collab \
-    && cp src/collab/demo-seed.json dist/collab/demo-seed.json \
     && pnpm deploy --prod /out \
     && mkdir -p /out/dist \
     && cp -a dist/. /out/dist/
@@ -31,12 +28,17 @@ WORKDIR /app
 
 COPY --from=build --chown=node:node /out/ ./
 
-RUN mkdir -p data uploads \
+# Port 80 is a common Northflank internal port. The node user can bind it.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libcap2-bin \
+    && rm -rf /var/lib/apt/lists/* \
+    && setcap cap_net_bind_service=+ep /usr/local/bin/node \
+    && mkdir -p data uploads \
     && chown node:node data uploads
 
 USER node
 
-EXPOSE 8001
+EXPOSE 80 3000 8000 8001 8080
 
 VOLUME ["/app/data", "/app/uploads"]
 

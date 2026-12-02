@@ -1,4 +1,7 @@
+import { readFileSync } from "node:fs";
 import type { IncomingMessage, Server as HttpServer } from "node:http";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { WebSocketServer, type RawData } from "ws";
 import { Hocuspocus, OutgoingMessage } from "@hocuspocus/server";
 import * as Y from "yjs";
@@ -13,7 +16,20 @@ import {
 import { assertValidRoomName, isValidRoomName } from "./collab/rooms.js";
 import { createStorage, describeStorage, type Storage } from "./collab/storage.js";
 import { seedDocument, type CollabSeed, type SeedJSON } from "./collab/seed.js";
-import demoSeed from "./collab/demo-seed.json" with { type: "json" };
+
+/** tsc does not emit this JSON. Accept it beside the compiled file or in the source tree. */
+function loadDemoSeed(): SeedJSON {
+  const here = dirname(fileURLToPath(import.meta.url));
+  const candidates = [join(here, "collab/demo-seed.json"), join(here, "../src/collab/demo-seed.json")];
+  for (const file of candidates) {
+    try {
+      return JSON.parse(readFileSync(file, "utf8")) as SeedJSON;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    }
+  }
+  throw new Error("Could not find collab/demo-seed.json next to the server or in src/collab.");
+}
 
 export const COLLABORATION_PATH = "/collaboration";
 
@@ -271,7 +287,7 @@ export function createCollaboration({
 }
 
 /** The editor's demo document (`DEFAULT_EDITOR_CONTENT`). */
-export const DEMO_SEED = demoSeed as SeedJSON;
+export const DEMO_SEED = loadDemoSeed();
 
 /** COLLAB_SEED=demo seeds new rooms with the demo document; unset or `none` leaves them empty. */
 export function seedFromEnv(env: NodeJS.ProcessEnv = process.env): CollabSeed | undefined {

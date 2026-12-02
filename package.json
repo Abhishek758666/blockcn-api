@@ -4,10 +4,13 @@
   "license": "MIT",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "description": "Example Node/Express backend for the editor's addons: POST /api/ai (ai-menu, backed by Gemini; streamed plain text), a Hocuspocus WebSocket at /collaboration (collaboration addon, Yjs documents persisted to disk), and an optional POST /api/upload for media blocks (ENABLE_UPLOADS=true).",
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && mkdir -p dist/collab && cp src/collab/demo-seed.json dist/collab/demo-seed.json",
     "start": "node dist/index.js",
     "typecheck": "tsc -p tsconfig.typecheck.json --pretty false",
     "lint": "oxlint --deny-warnings",
