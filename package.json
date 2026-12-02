@@ -1,0 +1,44 @@
+{
+  "name": "blockcn-ai-server",
+  "version": "0.0.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "description": "Example Node/Express backend for the editor's addons: POST /api/ai (ai-menu, backed by Gemini; streamed plain text), a Hocuspocus WebSocket at /collaboration (collaboration addon, Yjs documents persisted to disk), and an optional POST /api/upload for media blocks (ENABLE_UPLOADS=true).",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "typecheck": "tsc -p tsconfig.typecheck.json --pretty false",
+    "lint": "oxlint --deny-warnings",
+    "test": "tsx --test src/*.test.ts src/**/*.test.ts",
+    "collab:token": "tsx src/collab-token.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.133.0",
+    "@google/genai": "^1.9.0",
+    "@hocuspocus/server": "^4.7.0",
+    "better-sqlite3": "^13.0.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^5.0.1",
+    "express-rate-limit": "^8.7.1",
+    "jose": "^6.2.12",
+    "multer": "^2.4.0",
+    "openai": "^7.32.0",
+    "ws": "^8.22.0",
+    "yjs": "^13.6.33"
+  },
+  "devDependencies": {
+    "@hocuspocus/provider": "4.7.0",
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/multer": "^2.3.0",
+    "@types/node": "^22.10.2",
+    "@types/ws": "^8.18.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "oxlint": "^1.71.0"
+  }
+}
