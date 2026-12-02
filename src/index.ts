@@ -10,6 +10,9 @@ import { attachUploads, describeUploads } from "./uploads.js";
 import { attachVersions } from "./versions.js";
 
 const PORT = Number(process.env.PORT) || 8001;
+// Northflank's proxy connects to the container IP. An omitted host can bind
+// IPv6-only, which that proxy cannot reach.
+const HOST = "0.0.0.0";
 
 const app = express();
 // Behind a proxy, set TRUST_PROXY (e.g. 1) so rate limits see the client's IP.
@@ -28,9 +31,11 @@ attachUnfurl(app);
 const collaboration = createCollaborationFromEnv();
 const versions = attachVersions(app);
 
-const server = app.listen(PORT, () => {
-  console.log(`${describeAI(aiProvider)} on http://localhost:${PORT}`);
-  console.log(`${collaboration.describe()} (ws://localhost:${PORT})`);
+const server = app.listen(PORT, HOST, () => {
+  const address = server.address();
+  const bound = typeof address === "object" && address ? `${address.address}:${address.port}` : HOST;
+  console.log(`${describeAI(aiProvider)} on http://${bound}`);
+  console.log(`${collaboration.describe()} (ws://${bound})`);
   console.log(describeUploads());
   console.log(describeUnfurl());
   console.log(versions.describe());
